@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🐣 心情日记</title>
+<style>
+  /* ═══════════════════════════════════════════════════════
+     DESIGN SYSTEM — Cute / Kawaii / Pastel
+     ═══════════════════════════════════════════════════════ */
+  :root {
+    --pink:       #ff8fab;
+    --pink-light: #ffb3c6;
+    --pink-pale:  #ffe0e8;
+    --purple:     #cdb4db;
+    --purple-pale:#e8dff0;
+    --yellow:     #ffd166;
+    --yellow-pale:#fff3cd;
+    --blue:       #a2d2ff;
+    --blue-pale:  #d4eaff;
+    --mint:       #bde0fe;
+    --green:      #95d5b2;
+    --green-pale: #d4f0e0;
+    --peach:      #ffc6a2;
+    --bg:         #fff5f5;
+    --card:       #ffffff;
+    --text:       #4a3f5c;
+    --text-light: #8e829a;
+    --text-lighter:#b8aec1;
+    --shadow-sm:  0 2px 8px rgba(205,180,219,.2);
+    --shadow-md:  0 4px 16px rgba(205,180,219,.25);
+    --shadow-lg:  0 8px 30px rgba(205,180,219,.3);
+    --radius-sm:  14px;
+    --radius:     20px;
+    --radius-lg:  26px;
+    --radius-xl:  32px;
+    --font: 'PingFang SC', 'Microsoft YaHei', 'Hiragino Sans GB', -apple-system, sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    justify-content: center;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+    /* cute bg pattern */
+    background-image:
+      radial-gradient(circle at 15% 20%, var(--pink-pale) 0%, transparent 40%),
+      radial-gradient(circle at 85% 60%, var(--purple-pale) 0%, transparent 40%),
+      radial-gradient(circle at 50% 85%, var(--blue-pale) 0%, transparent 35%),
+      radial-gradient(circle at 30% 70%, var(--yellow-pale) 0%, transparent 30%);
+  }
+
+  /* ── Floating decorations ────────────────────────── */
+  .floaties {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .floaty {
+    position: absolute; font-size: 24px; opacity: .35;
+    animation: floatUp 14s ease-in infinite;
+  }
+  .floaty:nth-child(1)  { left: 8%;  top: 85%; animation-delay: 0s;   font-size: 28px; }
+  .floaty:nth-child(2)  { left: 18%; top: 90%; animation-delay: -3s;  font-size: 20px; }
+  .floaty:nth-child(3)  { left: 30%; top: 88%; animation-delay: -6s;  font-size: 32px; }
+  .floaty:nth-child(4)  { left: 48%; top: 92%; animation-delay: -9s;  font-size: 22px; }
+  .floaty:nth-child(5)  { left: 62%; top: 86%; animation-delay: -2s;  font-size: 26px; }
+  .floaty:nth-child(6)  { left: 75%; top: 91%; animation-delay: -7s;  font-size: 18px; }
+  .floaty:nth-child(7)  { left: 85%; top: 87%; animation-delay: -11s; font-size: 30px; }
+  .floaty:nth-child(8)  { left: 92%; top: 89%; animation-delay: -4s;  font-size: 24px; }
+  .floaty:nth-child(9)  { left: 22%; top: 93%; animation-delay: -8s;  font-size: 20px; }
+  .floaty:nth-child(10) { left: 55%; top: 90%; animation-delay: -1s;  font-size: 28px; }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg) scale(1); opacity: .35; }
+    50%  { transform: translateY(-40px) rotate(15deg) scale(1.15); opacity: .5; }
+    100% { transform: translateY(0) rotate(0deg) scale(1); opacity: .35; }
+  }
+
+  /* ── App Shell ───────────────────────────────────── */
+  .app {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 480px;
+    min-height: 100vh; min-height: 100dvh;
+    display: flex; flex-direction: column;
+    padding-bottom: 80px; /* tab bar space */
+  }
+
+  /* ── Header ──────────────────────────────────────── */
+  .app-header {
+    padding: 32px 20px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .app-header .brand {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .app-header .mascot {
+    width: 44px; height: 44px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--pink-light), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 4px 12px rgba(255,143,171,.3);
+  }
+  .app-header h1 {
+    font-size: 22px; font-weight: 700; color: var(--text);
+    letter-spacing: .3px;
+  }
+  .app-header .header-date {
+    font-size: 14px; color: var(--text-light); font-weight: 600;
+    background: rgba(255,255,255,.7);
+    padding: 6px 16px; border-radius: 20px;
+    backdrop-filter: blur(6px);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ── Pages ────────────────────────────────────────── */
+  .page {
+    display: none; flex-direction: column; gap: 14px;
+    padding: 0 16px;
+    flex: 1;
+    animation: pageIn .35s cubic-bezier(.34,1.56,.64,1);
+  }
+  .page.active { display: flex; }
+  @keyframes pageIn {
+    from { opacity: 0; transform: translateY(18px) scale(.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ── Cards ────────────────────────────────────────── */
+  .card {
+    background: rgba(255,255,255,.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: var(--radius-lg);
+    padding: 22px 20px;
+    box-shadow: var(--shadow-md);
+    border: 2px solid rgba(255,255,255,.9);
+    transition: transform .25s, box-shadow .25s;
+  }
+  .card-sm { padding: 16px 18px; border-radius: var(--radius); }
+  .card-title {
+    font-size: 16px; font-weight: 700; color: var(--text);
+    margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+  }
+  .card-title .tit-icon {
+    width: 32px; height: 32px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  /* ── Mood Picker ───────────────────────────────────── */
+  .mood-picker {
+    display: flex; gap: 8px;
+  }
+  .mood-dot {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    padding: 16px 4px 12px;
+    border-radius: var(--radius-lg);
+    border: 2.5px solid transparent;
+    background: rgba(255,255,255,.5);
+    cursor: pointer; user-select: none;
+    transition: all .28s cubic-bezier(.34,1.56,.64,1);
+    -webkit-tap-highlight-color: transparent;
+    position: relative;
+  }
+  .mood-dot:hover { transform: translateY(-3px); }
+  .mood-dot:active { transform: scale(.93); }
+  .mood-dot .moji {
+    font-size: 34px; line-height: 1; transition: transform .28s cubic-bezier(.34,1.56,.64,1);
+  }
+  .mood-dot:hover .moji { transform: scale(1.18) rotate(-5deg); }
+  .mood-dot .mlbl {
+    font-size: 11px; color: var(--text-light); font-weight: 600;
+    transition: color .25s;
+  }
+  .mood-dot.selected {
+    border-color: var(--mc);
+    background: color-mix(in srgb, var(--mc) 12%, #fff);
+    box-shadow: 0 0 22px color-mix(in srgb, var(--mc) 28%, transparent);
+    transform: translateY(-2px);
+  }
+  .mood-dot.selected .mlbl { color: var(--mc); }
+  .mood-dot.selected .moji { animation: popIn .4s cubic-bezier(.34,1.56,.64,1); }
+  .mood-dot[data-mood="great"]    { --mc: #ffb703; }
+  .mood-dot[data-mood="good"]     { --mc: #52b788; }
+  .mood-dot[data-mood="okay"]     { --mc: #74b9ff; }
+  .mood-dot[data-mood="bad"]      { --mc: #fdcb6e; }
+  .mood-dot[data-mood="terrible"] { --mc: #a29bfe; }
+
+  @keyframes popIn {
+    0% { transform: scale(1); }
+    40% { transform: scale(1.45) rotate(-8deg); }
+    70% { transform: scale(.88) rotate(2deg); }
+    100% { transform: scale(1) rotate(0deg); }
+  }
+
+  /* ── Inputs / Buttons ─────────────────────────────── */
+  .input-area {
+    width: 100%; min-height: 56px; padding: 14px 18px;
+    border: 2px solid rgba(205,180,219,.3);
+    border-radius: var(--radius);
+    font-size: 14px; font-family: var(--font);
+    color: var(--text); background: rgba(255,255,255,.6);
+    resize: vertical; transition: all .25s;
+  }
+  .input-area::placeholder { color: var(--text-lighter); }
+  .input-area:focus {
+    outline: none; border-color: var(--purple);
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(205,180,219,.15);
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 14px 28px; border: none; border-radius: var(--radius);
+    font-size: 15px; font-weight: 700; font-family: var(--font);
+    cursor: pointer; transition: all .3s; letter-spacing: .3px;
+    position: relative; overflow: hidden;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--pink), #fb6f92);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(255,143,171,.4);
+    width: 100%;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,143,171,.5); }
+  .btn-primary:active { transform: scale(.96); }
+  .btn-primary.done {
+    background: linear-gradient(135deg, #52b788, #40916c);
+    box-shadow: 0 6px 20px rgba(82,183,136,.4);
+  }
+
+  .btn-sm {
+    padding: 8px 18px; font-size: 13px; border-radius: 14px;
+    background: rgba(255,255,255,.7); color: var(--text);
+    border: 2px solid rgba(205,180,219,.25);
+    box-shadow: var(--shadow-sm);
+  }
+  .btn-sm:hover { background: #fff; border-color: var(--purple); }
+  .btn-sm.danger { color: #e17055; border-color: rgba(225,112,85,.25); }
+  .btn-sm.danger:hover { background: #fff5f5; border-color: #e17055; }
+
+  /* ── Toggle ───────────────────────────────────────── */
+  .toggle-group {
+    display: flex; background: rgba(205,180,219,.15);
+    border-radius: 16px; padding: 4px; gap: 4px;
+  }
+  .toggle-btn {
+    flex: 1; padding: 10px 16px; border: none;
+    border-radius: 14px; background: transparent;
+    font-size: 13px; font-weight: 600; color: var(--text-light);
+    cursor: pointer; font-family: var(--font);
+    transition: all .3s;
+  }
+  .toggle-btn.active {
+    background: #fff; color: var(--text);
+    box-shadow: var(--shadow-sm);
+  }
+
+  /* ── Calendar Grid ─────────────────────────────────── */
+  .cal-weekdays {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    margin-bottom: 6px;
+  }
+  .cal-weekdays span {
+    text-align: center; font-size: 11px; font-weight: 700;
+    color: var(--text-lighter); padding: 4px 0;
+  }
+  .cal-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+  }
+  .cal-cell {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+    color: var(--text-light);
+    background: rgba(255,255,255,.5);
+    cursor: default;
+    transition: all .2s;
+    border: 2px solid transparent;
+    position: relative;
+  }
+  .cal-cell.filled {
+    color: #fff; cursor: pointer; border-color: rgba(255,255,255,.4);
+  }
+  .cal-cell.filled:hover { transform: scale(1.15); z-index: 2; box-shadow: var(--shadow-md); }
+  .cal-cell.today {
+    border-color: var(--pink);
+    box-shadow: 0 0 0 3px rgba(255,143,171,.2);
+    animation: todayPulse 2.5s ease-in-out infinite;
+  }
+  .cal-cell .memoji { font-size: 14px; line-height: 1; }
+  .cal-cell .mday { font-size: 11px; }
+  @keyframes todayPulse {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(255,143,171,.2); }
+    50% { box-shadow: 0 0 0 7px rgba(255,143,171,.08); }
+  }
+
+  /* ── Year Grid ─────────────────────────────────────── */
+  .year-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .year-month {
+    text-align: center;
+  }
+  .year-month-label {
+    font-size: 11px; font-weight: 700; color: var(--text-light);
+    margin-bottom: 6px;
+  }
+  .year-month-dots {
+    display: grid; grid-template-columns: repeat(7, 1fr);
+    gap: 3px;
+  }
+  .year-dot {
+    aspect-ratio: 1;
+    border-radius: 4px;
+    background: rgba(205,180,219,.15);
+    transition: transform .15s;
+  }
+  .year-dot.filled { border-radius: 5px; }
+  .year-dot.filled:hover { transform: scale(1.8); z-index: 2; }
+
+  /* ── Notes ─────────────────────────────────────────── */
+  .note-editor-wrap {
+    margin-top: 14px; display: none;
+  }
+  .note-editor-wrap.open { display: block; }
+  .note-card {
+    background: rgba(255,255,255,.7);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    border: 2px solid rgba(255,255,255,.9);
+    box-shadow: var(--shadow-sm);
+    display: flex; flex-direction: column; gap: 8px;
+    transition: all .25s;
+  }
+  .note-card:hover { box-shadow: var(--shadow-md); }
+  .note-card .note-header {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .note-card .note-mood {
+    font-size: 20px; margin-right: 6px;
+  }
+  .note-card .note-date {
+    font-size: 12px; color: var(--text-lighter); font-weight: 500;
+  }
+  .note-card .note-body {
+    font-size: 14px; color: var(--text); line-height: 1.6;
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .note-card .note-time {
+    font-size: 11px; color: var(--text-lighter);
+  }
+  .note-card .note-actions {
+    display: flex; gap: 8px;
+  }
+
+  .empty-state {
+    text-align: center; padding: 40px 20px; color: var(--text-lighter);
+  }
+  .empty-state .empty-emoji { font-size: 56px; display: block; margin-bottom: 12px; }
+  .empty-state .empty-text { font-size: 14px; font-weight: 500; }
+
+  /* ── Profile ───────────────────────────────────────── */
+  .profile-head {
+    display: flex; align-items: center; gap: 16px;
+  }
+  .avatar {
+    width: 64px; height: 64px;
+    border-radius: 22px;
+    background: linear-gradient(135deg, var(--pink-light), var(--purple));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    box-shadow: 0 6px 20px rgba(255,143,171,.3);
+    cursor: pointer;
+    transition: transform .3s;
+    flex-shrink: 0;
+  }
+  .avatar:hover { transform: scale(1.08) rotate(-3deg); }
+  .profile-info { flex: 1; }
+  .profile-name {
+    font-size: 18px; font-weight: 700; color: var(--text);
+    border: none; background: transparent; font-family: var(--font);
+    width: 100%;
+  }
+  .profile-name:focus { outline: none; }
+  .profile-sub {
+    font-size: 12px; color: var(--text-lighter); margin-top: 2px;
+  }
+
+  .stat-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  .stat-card {
+    background: rgba(255,255,255,.6);
+    border-radius: var(--radius);
+    padding: 14px 10px; text-align: center;
+    border: 2px solid rgba(255,255,255,.8);
+    transition: transform .25s;
+  }
+  .stat-card:hover { transform: translateY(-2px); }
+  .stat-card .sval {
+    font-size: 26px; font-weight: 800; color: var(--text); line-height: 1;
+  }
+  .stat-card .slbl {
+    font-size: 11px; color: var(--text-lighter); margin-top: 4px; font-weight: 600;
+  }
+
+  .distro-row {
+    display: flex; gap: 8px; align-items: flex-end; height: 80px;
+  }
+  .distro-item {
+    flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px;
+    height: 100%; justify-content: flex-end;
+  }
+  .distro-bar {
+    width: 100%; border-radius: 10px 10px 4px 4px;
+    transition: height .6s cubic-bezier(.34,1.56,.64,1);
+    min-height: 6px;
+  }
+  .distro-emoji { font-size: 16px; }
+  .distro-num { font-size: 10px; color: var(--text-light); font-weight: 700; }
+
+  .achieve-list {
+    display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .achieve-badge {
+    width: 52px; height: 52px;
+    border-radius: 16px;
+    background: rgba(255,255,255,.6);
+    border: 2px solid rgba(255,255,255,.8);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; cursor: default;
+    transition: all .3s;
+    position: relative;
+  }
+  .achieve-badge.earned {
+    background: linear-gradient(135deg, var(--yellow-pale), var(--pink-pale));
+    border-color: var(--yellow);
+    box-shadow: 0 0 14px rgba(255,209,102,.3);
+  }
+  .achieve-badge.locked {
+    opacity: .4; filter: grayscale(.6);
+  }
+  .achieve-badge.earned:hover { transform: scale(1.15) rotate(-5deg); }
+
+  /* ── Tab Bar ──────────────────────────────────────── */
+  .tab-bar {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    display: flex; gap: 6px; padding: 10px 16px 20px;
+    z-index: 10;
+    background: linear-gradient(to top, var(--bg) 60%, transparent);
+  }
+  .tab-item {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 10px 8px;
+    border-radius: 18px;
+    border: none; background: rgba(255,255,255,.6);
+    backdrop-filter: blur(10px);
+    cursor: pointer; font-family: var(--font);
+    transition: all .3s cubic-bezier(.34,1.56,.64,1);
+    box-shadow: var(--shadow-sm);
+    border: 2px solid rgba(255,255,255,.8);
+  }
+  .tab-item .tab-emoji { font-size: 22px; line-height: 1; transition: transform .3s; }
+  .tab-item .tab-label {
+    font-size: 10px; font-weight: 600; color: var(--text-lighter);
+    transition: color .3s;
+  }
+  .tab-item.active {
+    background: #fff;
+    box-shadow: var(--shadow-md);
+    transform: translateY(-6px);
+    border-color: var(--pink-light);
+  }
+  .tab-item.active .tab-emoji { transform: scale(1.15); }
+  .tab-item.active .tab-label { color: var(--pink); }
+  .tab-item:active { transform: scale(.93); }
+  .tab-item.active:active { transform: translateY(-4px) scale(.95); }
+
+  /* ── Tooltip / Detail ─────────────────────────────── */
+  .detail-popup {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(74,63,92,.4);
+    backdrop-filter: blur(4px);
+    display: flex; align-items: center; justify-content: center;
+    animation: fadeIn .2s ease;
+  }
+  .detail-popup.hidden { display: none; }
+  .detail-card {
+    background: #fff; border-radius: var(--radius-lg);
+    padding: 28px 24px; margin: 20px;
+    max-width: 360px; width: 100%;
+    text-align: center;
+    box-shadow: var(--shadow-lg);
+    animation: popIn .4s cubic-bezier(.34,1.56,.64,1);
+  }
+  .detail-card .d-mood { font-size: 56px; }
+  .detail-card .d-date { font-size: 14px; color: var(--text-lighter); margin: 8px 0; }
+  .detail-card .d-note {
+    font-size: 15px; color: var(--text); line-height: 1.6;
+    white-space: pre-wrap; margin: 12px 0;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  /* ── Responsive ───────────────────────────────────── */
+  @media (max-width: 400px) {
+    .app-header { padding: 24px 14px 14px; }
+    .app-header h1 { font-size: 18px; }
+    .page { padding: 0 10px; gap: 10px; }
+    .card { padding: 16px 14px; border-radius: var(--radius); }
+    .mood-picker { gap: 5px; }
+    .mood-dot { padding: 12px 2px 10px; border-radius: 16px; }
+    .mood-dot .moji { font-size: 26px; }
+    .mood-dot .mlbl { font-size: 10px; }
+    .cal-cell { border-radius: 9px; font-size: 11px; }
+    .cal-cell .memoji { font-size: 12px; }
+    .cal-cell .mday { font-size: 10px; }
+    .year-grid { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-grid { gap: 6px; }
+    .stat-card { padding: 10px 6px; }
+    .stat-card .sval { font-size: 22px; }
+    .tab-bar { padding: 6px 8px 14px; }
+    .tab-item { padding: 8px 4px; border-radius: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Floating decorations -->
+<div class="floaties">
+  <span class="floaty">🌸</span><span class="floaty">💕</span><span class="floaty">⭐</span>
+  <span class="floaty">🫧</span><span class="floaty">🎀</span><span class="floaty">☁️</span>
+  <span class="floaty">💫</span><span class="floaty">🌈</span><span class="floaty">✨</span>
+  <span class="floaty">🦋</span>
+</div>
+
+<!-- App -->
+<div class="app">
+
+  <!-- Header -->
+  <div class="app-header">
+    <div class="brand">
+      <div class="mascot">🐣</div>
+      <h1>心情日记</h1>
+    </div>
+    <div class="header-date" id="headerDate"></div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       PAGE 1: 心情 Mood
+       ═══════════════════════════════════════════════════ -->
+  <div class="page active" id="pageMood">
+
+    <!-- Mood picker card -->
+    <div class="card">
+      <div class="card-title">
+        <span class="tit-icon" style="background:var(--pink-pale)">💭</span>
+        今天感觉怎么样？
+      </div>
+      <div class="mood-picker" id="moodPicker">
+        <button class="mood-dot" data-mood="great" data-score="5">
+          <span class="moji">😆</span><span class="mlbl">超开心</span>
+        </button>
+        <button class="mood-dot" data-mood="good" data-score="4">
+          <span class="moji">😊</span><span class="mlbl">还不错</span>
+        </button>
+        <button class="mood-dot" data-mood="okay" data-score="3">
+          <span class="moji">😶</span><span class="mlbl">一般般</span>
+        </button>
+        <button class="mood-dot" data-mood="bad" data-score="2">
+          <span class="moji">😞</span><span class="mlbl">有点糟</span>
+        </button>
+        <button class="mood-dot" data-mood="terrible" data-score="1">
+          <span class="moji">😭</span><span class="mlbl">很难过</span>
+        </button>
+      </div>
+      <textarea class="input-area" id="moodNote" placeholder="写一句话记录此刻…（可选）" style="margin-top:14px"></textarea>
+      <button class="btn btn-primary" id="saveMoodBtn" style="margin-top:10px">
+        ✨ 记录心情
+      </button>
+      <div id="moodMsg" style="text-align:center;font-size:13px;min-height:22px;margin-top:6px;font-weight:600;transition:.3s"></div>
+    </div>
+
+    <!-- Calendar view -->
+    <div class="card">
+      <div class="card-title" style="justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <span style="display:flex;align-items:center;gap:8px">
+          <span class="tit-icon" style="background:var(--purple-pale)">📅</span>
+          心情日历
+        </span>
+        <div class="toggle-group" id="calToggle">
+          <button class="toggle-btn active" data-view="month">📆 月</button>
+          <button class="toggle-btn" data-view="year">🗓️ 年</button>
+        </div>
+      </div>
+
+      <!-- Month view -->
+      <div id="monthView">
+        <div class="cal-weekdays">
+          <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+        </div>
+        <div class="cal-grid" id="calGrid"></div>
+      </div>
+
+      <!-- Year view -->
+      <div id="yearView" style="display:none">
+        <div class="year-grid" id="yearGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       PAGE 2: 便签 Notes
+       ═══════════════════════════════════════════════════ -->
+  <div class="page" id="pageNotes">
+    <!-- New note -->
+    <div class="card">
+      <div class="card-title">
+        <span class="tit-icon" style="background:var(--yellow-pale)">📝</span>
+        记录今天的事
+      </div>
+      <textarea class="input-area" id="noteText" placeholder="今天发生了什么有趣的事？写下来吧~" rows="3"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn btn-primary" id="addNoteBtn" style="flex:1">💾 保存便签</button>
+        <button class="btn btn-sm" id="cancelNoteBtn" style="flex-shrink:0">取消</button>
+      </div>
+      <div id="noteMsg" style="text-align:center;font-size:13px;min-height:22px;margin-top:6px;font-weight:600;transition:.3s"></div>
+    </div>
+
+    <!-- Note list -->
+    <div class="card" style="flex:1;overflow-y:auto;max-height:50vh">
+      <div class="card-title">
+        <span class="tit-icon" style="background:var(--mint)">📋</span>
+        过往便签
+      </div>
+      <div id="noteList">
+        <div class="empty-state">
+          <span class="empty-emoji">📭</span>
+          <span class="empty-text">还没有便签哦~<br>写点什么记录下来吧！</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       PAGE 3: 我的 Profile
+       ═══════════════════════════════════════════════════ -->
+  <div class="page" id="pageProfile">
+    <!-- Profile header -->
+    <div class="card">
+      <div class="profile-head">
+        <div class="avatar" id="avatarBtn">🐥</div>
+        <div class="profile-info">
+          <input class="profile-name" id="profileName" placeholder="点击设置昵称" maxlength="16">
+          <div class="profile-sub" id="profileSince"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="card card-sm">
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="sval" id="statTotal">0</div>
+          <div class="slbl">📝 记录天数</div>
+        </div>
+        <div class="stat-card">
+          <div class="sval" id="statStreak">0</div>
+          <div class="slbl">🔥 连续打卡</div>
+        </div>
+        <div class="stat-card">
+          <div class="sval" id="statNotes">0</div>
+          <div class="slbl">📋 便签数</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mood distribution -->
+    <div class="card card-sm">
+      <div class="card-title" style="margin-bottom:10px">
+        <span class="tit-icon" style="background:var(--blue-pale)">📊</span>
+        心情分布
+      </div>
+      <div class="distro-row" id="distroRow"></div>
+    </div>
+
+    <!-- Achievements -->
+    <div class="card card-sm">
+      <div class="card-title" style="margin-bottom:10px">
+        <span class="tit-icon" style="background:var(--green-pale)">🏆</span>
+        小成就
+      </div>
+      <div class="achieve-list" id="achieveList"></div>
+    </div>
+
+    <!-- Data management -->
+    <div class="card card-sm" style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-sm" id="exportBtn" style="flex:1">📥 导出备份</button>
+      <button class="btn btn-sm" id="importBtn" style="flex:1">📤 导入数据</button>
+      <button class="btn btn-sm danger" id="clearBtn" style="flex:1">🗑️ 清除</button>
+    </div>
+    <input type="file" id="importFile" accept=".json" style="display:none">
+
+    <div style="text-align:center;color:var(--text-lighter);font-size:11px;padding:4px 0 10px">
+      🛡️ 数据只存在你的浏览器里
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════
+       Tab Bar
+       ═══════════════════════════════════════════════════ -->
+  <div class="tab-bar">
+    <button class="tab-item active" data-page="pageMood">
+      <span class="tab-emoji">💖</span>
+      <span class="tab-label">心情</span>
+    </button>
+    <button class="tab-item" data-page="pageNotes">
+      <span class="tab-emoji">📝</span>
+      <span class="tab-label">便签</span>
+    </button>
+    <button class="tab-item" data-page="pageProfile">
+      <span class="tab-emoji">🐥</span>
+      <span class="tab-label">我的</span>
+    </button>
+  </div>
+</div>
+
+<!-- Detail popup (shared) -->
+<div class="detail-popup hidden" id="detailPopup">
+  <div class="detail-card" id="detailCard"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════
+     SCRIPTS
+     ═══════════════════════════════════════════════════════ -->
+<script>
+(function() {
+  // ── Constants ───────────────────────────────────────
+  const STORAGE = 'mood_app_v2';
+  const MOODS = {
+    great:    { emoji:'😆', label:'超开心', color:'#ffb703', score:5 },
+    good:     { emoji:'😊', label:'还不错', color:'#52b788', score:4 },
+    okay:     { emoji:'😶', label:'一般般', color:'#74b9ff', score:3 },
+    bad:      { emoji:'😞', label:'有点糟', color:'#fdcb6e', score:2 },
+    terrible: { emoji:'😭', label:'很难过', color:'#a29bfe', score:1 },
+  };
+
+  const ACHIEVEMENTS = [
+    { id:'first',   emoji:'🌟', name:'初次记录', desc:'记录第一条心情', check:d=>Object.keys(d.entries).length>=1 },
+    { id:'week1',   emoji:'🔥', name:'坚持一周', desc:'连续记录7天',    check:d=>calcStreak(d)>=7 },
+    { id:'month1',  emoji:'💪', name:'满月打卡', desc:'累计记录30天',   check:d=>Object.keys(d.entries).length>=30 },
+    { id:'streak30',emoji:'👑', name:'超级连续', desc:'连续记录30天',   check:d=>calcStreak(d)>=30 },
+    { id:'notes10', emoji:'📝', name:'便签达人', desc:'写了10条便签',   check:d=>countNotes(d)>=10 },
+    { id:'allMoods',emoji:'🎨', name:'情绪丰富', desc:'收集全部5种心情', check:d=>{
+      const s=new Set(); Object.values(d.entries).forEach(e=>s.add(e.mood)); return s.size>=5;
+    }},
+  ];
+
+  // ── Data layer ──────────────────────────────────────
+  let appData = { profile:{name:'',avatar:'🐥'}, entries:{} };
+  // entries: { '2026-06-16': { mood:'great', notes:[{id:ts,text:'...',time:'14:30'}, ...] } }
+  let selectedMood = null;
+  let calView = 'month'; // 'month' | 'year'
+
+  function load() {
+    try { const d=JSON.parse(localStorage.getItem(STORAGE)); if(d){ appData=d; } }
+    catch(e){ appData={profile:{name:'',avatar:'🐥'},entries:{}}; }
+  }
+  function save() { localStorage.setItem(STORAGE, JSON.stringify(appData)); }
+  function todayKey() {
+    const d=new Date(); return ymd(d.getFullYear(),d.getMonth()+1,d.getDate());
+  }
+  function ymd(y,m,d){ return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`; }
+  function entriesArr(){ return Object.entries(appData.entries); }
+  function calcStreak(d){
+    let s=0; const t=new Date();
+    for(let i=0;i<365;i++){
+      const dt=new Date(t); dt.setDate(dt.getDate()-i);
+      if(d.entries[ymd(dt.getFullYear(),dt.getMonth()+1,dt.getDate())]) s++; else break;
+    }
+    return s;
+  }
+  function countNotes(d){
+    let c=0; Object.values(d.entries).forEach(e=>{c+=e.notes?.length||0;}); return c;
+  }
+
+  // ── Header ──────────────────────────────────────────
+  function renderHeader(){
+    const n=new Date(); const wd=['日','一','二','三','四','五','六'];
+    document.getElementById('headerDate').textContent=
+      `${n.getFullYear()}年${n.getMonth()+1}月${n.getDate()}日 周${wd[n.getDay()]}`;
+  }
+
+  // ── Mood Picker ─────────────────────────────────────
+  function initMoodPicker(){
+    const btns=document.querySelectorAll('#moodPicker .mood-dot');
+    btns.forEach(b=>{
+      b.addEventListener('click',()=>{
+        btns.forEach(x=>x.classList.remove('selected'));
+        b.classList.add('selected'); selectedMood=b.dataset.mood;
+        document.getElementById('moodMsg').textContent='';
+        document.getElementById('saveMoodBtn').classList.remove('done');
+      });
+    });
+    const today=appData.entries[todayKey()];
+    if(today){
+      selectedMood=today.mood;
+      const t=document.querySelector(`#moodPicker .mood-dot[data-mood="${selectedMood}"]`);
+      if(t){ btns.forEach(x=>x.classList.remove('selected')); t.classList.add('selected'); }
+      document.getElementById('moodNote').value=today.notes?.map(n=>n.text).join('\n')||'';
+    }
+  }
+
+  // ── Save Mood ───────────────────────────────────────
+  document.getElementById('saveMoodBtn').addEventListener('click',()=>{
+    const msg=document.getElementById('moodMsg');
+    if(!selectedMood){ msg.style.color='#e17055'; msg.textContent='选一个心情再保存嘛~ 🥺'; return; }
+    const key=todayKey();
+    const noteText=document.getElementById('moodNote').value.trim();
+    const existing=appData.entries[key]||{};
+    // Preserve existing notes if any
+    const oldNotes=existing.notes||[];
+    appData.entries[key]={ mood:selectedMood, notes:oldNotes };
+    // If note text provided AND no notes exist yet, create a note
+    if(noteText && oldNotes.length===0){
+      appData.entries[key].notes.push({id:Date.now(),text:noteText,time:timeStr()});
+    }
+    save(); msg.style.color='#52b788'; msg.textContent='记录成功！今天也要开心哦~ 🌸';
+    const btn=document.getElementById('saveMoodBtn'); btn.classList.add('done');
+    setTimeout(()=>{ btn.classList.remove('done'); msg.textContent=''; },2200);
+    renderAll();
+  });
+
+  function timeStr(){
+    const d=new Date(); return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+
+  // ── Calendar: Month ─────────────────────────────────
+  function renderMonthCal(){
+    const now=new Date(); const y=now.getFullYear(),m=now.getMonth(),td=now.getDate();
+    const firstDay=new Date(y,m,1).getDay();
+    const dim=new Date(y,m+1,0).getDate();
+    const grid=document.getElementById('calGrid'); grid.innerHTML='';
+
+    for(let i=0;i<firstDay;i++){
+      grid.appendChild(c('div',{className:'cal-cell',style:'background:transparent'}));
+    }
+    for(let d=1;d<=dim;d++){
+      const key=ymd(y,m+1,d);
+      const cell=c('div',{className:'cal-cell'});
+      if(d===td) cell.classList.add('today');
+      const entry=appData.entries[key];
+      if(entry){
+        const mi=MOODS[entry.mood];
+        cell.classList.add('filled');
+        cell.style.background=mi.color;
+        cell.innerHTML=`<span class="memoji">${mi.emoji}</span>`;
+        cell.title=key+'\n'+mi.label;
+        cell.addEventListener('click',()=>showDayDetail(key));
+      } else {
+        cell.innerHTML=`<span class="mday">${d}</span>`;
+      }
+      grid.appendChild(cell);
+    }
+  }
+
+  function c(tag,atts={}){
+    const el=document.createElement(tag);
+    if(atts.className) el.className=atts.className;
+    if(atts.style) el.style.cssText=atts.style;
+    if(atts.innerHTML) el.innerHTML=atts.innerHTML;
+    if(atts.title) el.title=atts.title;
+    if(atts.textContent) el.textContent=atts.textContent;
+    return el;
+  }
+
+  // ── Calendar: Year ──────────────────────────────────
+  function renderYearCal(){
+    const now=new Date(); const cy=now.getFullYear(),cm=now.getMonth(),cd=now.getDate();
+    const grid=document.getElementById('yearGrid'); grid.innerHTML='';
+    const mNames=['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+
+    for(let mi=0;mi<12;mi++){
+      const wrap=c('div',{className:'year-month'});
+      const label=c('div',{className:'year-month-label',textContent:mNames[mi]});
+      wrap.appendChild(label);
+      const dots=c('div',{className:'year-month-dots'});
+      const fd=new Date(cy,mi,1).getDay();
+      const dim=new Date(cy,mi+1,0).getDate();
+      for(let i=0;i<fd;i++){ dots.appendChild(c('div',{style:'background:transparent'})); }
+      for(let d=1;d<=dim;d++){
+        const key=ymd(cy,mi+1,d);
+        const dot=c('div',{className:'year-dot'});
+        const entry=appData.entries[key];
+        if(entry){
+          dot.classList.add('filled');
+          dot.style.background=MOODS[entry.mood].color;
+          dot.title=`${key} ${MOODS[entry.mood].label}`;
+          dot.style.cursor='pointer';
+          dot.addEventListener('click',()=>showDayDetail(key));
+        }
+        if(cy===cy&&mi===cm&&d===cd) dot.style.boxShadow='0 0 0 2px #ff8fab';
+        dots.appendChild(dot);
+      }
+      wrap.appendChild(dots);
+      grid.appendChild(wrap);
+    }
+  }
+
+  // ── Day Detail Popup ────────────────────────────────
+  function showDayDetail(key){
+    const entry=appData.entries[key];
+    if(!entry) return;
+    const mi=MOODS[entry.mood];
+    const popup=document.getElementById('detailPopup');
+    const card=document.getElementById('detailCard');
+    let notesHtml='';
+    if(entry.notes&&entry.notes.length>0){
+      notesHtml=entry.notes.map(n=>`<div style="text-align:left;background:var(--bg);padding:10px 14px;border-radius:12px;margin:4px 0;font-size:13px"><div style="color:var(--text-lighter);font-size:11px;margin-bottom:2px">🕐 ${n.time}</div>${escHtml(n.text)}</div>`).join('');
+    }
+    card.innerHTML=`
+      <div class="d-mood">${mi.emoji}</div>
+      <div style="font-size:18px;font-weight:700;color:var(--text)">${mi.label}</div>
+      <div class="d-date">${key}</div>
+      ${notesHtml||'<div style="color:var(--text-lighter);font-size:13px">当天没有便签</div>'}
+      <button class="btn btn-sm" id="closeDetail" style="margin-top:14px">关闭</button>
+    `;
+    popup.classList.remove('hidden');
+    document.getElementById('closeDetail').addEventListener('click',()=>popup.classList.add('hidden'));
+    popup.addEventListener('click',(e)=>{ if(e.target===popup) popup.classList.add('hidden'); });
+  }
+
+  function escHtml(s){ const d={'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}; return s.replace(/[&<>"]/g,c=>d[c]); }
+
+  // ── Notes Page ──────────────────────────────────────
+  document.getElementById('addNoteBtn').addEventListener('click',()=>{
+    const text=document.getElementById('noteText').value.trim();
+    const msg=document.getElementById('noteMsg');
+    if(!text){ msg.style.color='#e17055'; msg.textContent='写点什么再保存嘛~ 📝'; return; }
+    const key=todayKey();
+    if(!appData.entries[key]) appData.entries[key]={mood:null,notes:[]};
+    appData.entries[key].notes.push({id:Date.now(),text,time:timeStr()});
+    save(); msg.style.color='#52b788'; msg.textContent='便签保存啦~ ✨';
+    document.getElementById('noteText').value='';
+    setTimeout(()=>{msg.textContent='';},2000);
+    renderNoteList();
+    renderStats();
+  });
+  document.getElementById('cancelNoteBtn').addEventListener('click',()=>{
+    document.getElementById('noteText').value='';
+    document.getElementById('noteMsg').textContent='';
+  });
+
+  function renderNoteList(){
+    const list=document.getElementById('noteList');
+    const allNotes=[];
+    entriesArr().forEach(([date,entry])=>{
+      if(entry.notes) entry.notes.forEach(n=>allNotes.push({date,mood:entry.mood,...n}));
+    });
+    allNotes.sort((a,b)=>b.id-a.id);
+    if(allNotes.length===0){
+      list.innerHTML=`<div class="empty-state"><span class="empty-emoji">📭</span><span class="empty-text">还没有便签哦~<br>写点什么记录下来吧！</span></div>`;
+      return;
+    }
+    list.innerHTML=allNotes.map(n=>{
+      const moodMoji=n.mood?MOODS[n.mood]?.emoji||'':'';
+      return `<div class="note-card">
+        <div class="note-header">
+          <span><span class="note-mood">${moodMoji}</span><strong style="color:var(--text)">${n.date}</strong></span>
+          <span class="note-time">🕐 ${n.time}</span>
+        </div>
+        <div class="note-body">${escHtml(n.text)}</div>
+        <div class="note-actions">
+          <button class="btn btn-sm" data-action="edit" data-note-id="${n.id}" data-date="${n.date}">✏️ 编辑</button>
+          <button class="btn btn-sm danger" data-action="del" data-note-id="${n.id}" data-date="${n.date}">🗑️ 删除</button>
+        </div>
+      </div>`;
+    }).join('');
+
+    // Attach listeners
+    list.querySelectorAll('[data-action="edit"]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const nid=+btn.dataset.noteId, date=btn.dataset.date;
+        const entry=appData.entries[date];
+        if(!entry) return;
+        const note=entry.notes.find(n=>n.id===nid);
+        if(!note) return;
+        // Switch to notes page and fill
+        document.getElementById('noteText').value=note.text;
+        // Remove old note
+        entry.notes=entry.notes.filter(n=>n.id!==nid);
+        save(); renderNoteList(); renderStats();
+        document.getElementById('noteMsg').textContent='已加载到编辑区，修改后重新保存~';
+        document.getElementById('noteMsg').style.color='var(--text-light)';
+      });
+    });
+    list.querySelectorAll('[data-action="del"]').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        if(!confirm('删除这条便签吗？')) return;
+        const nid=+btn.dataset.noteId, date=btn.dataset.date;
+        const entry=appData.entries[date];
+        if(!entry) return;
+        entry.notes=entry.notes.filter(n=>n.id!==nid);
+        save(); renderNoteList(); renderStats();
+      });
+    });
+  }
+
+  // ── Profile Page ────────────────────────────────────
+  function renderProfile(){
+    document.getElementById('profileName').value=appData.profile.name||'';
+    document.getElementById('avatarBtn').textContent=appData.profile.avatar||'🐥';
+    // Since date
+    const keys=Object.keys(appData.entries);
+    if(keys.length>0){
+      const earliest=keys.sort()[0];
+      document.getElementById('profileSince').textContent=`从 ${earliest} 开始记录`;
+    } else {
+      document.getElementById('profileSince').textContent='还没有开始记录呢~';
+    }
+    renderStats();
+    renderDistro();
+    renderAchievements();
+  }
+
+  function renderStats(){
+    const entries=entriesArr();
+    document.getElementById('statTotal').textContent=entries.length;
+    document.getElementById('statStreak').textContent=calcStreak(appData);
+    document.getElementById('statNotes').textContent=countNotes(appData);
+  }
+
+  function renderDistro(){
+    const row=document.getElementById('distroRow');
+    const counts={}; for(const k of Object.keys(MOODS)) counts[k]=0;
+    entriesArr().forEach(([,e])=>{ if(counts[e.mood]!==undefined) counts[e.mood]++; });
+    const max=Math.max(1,...Object.values(counts));
+    row.innerHTML='';
+    for(const [mood,info] of Object.entries(MOODS)){
+      const col=c('div',{className:'distro-item'});
+      const bar=c('div',{className:'distro-bar',style:`background:${info.color};height:${Math.max(6,counts[mood]/max*72)}px`});
+      const num=c('div',{className:'distro-num',textContent:counts[mood]});
+      const emj=c('div',{className:'distro-emoji',textContent:info.emoji});
+      col.append(bar,num,emj); row.appendChild(col);
+    }
+  }
+
+  function renderAchievements(){
+    const list=document.getElementById('achieveList'); list.innerHTML='';
+    ACHIEVEMENTS.forEach(a=>{
+      const earned=a.check(appData);
+      const badge=c('div',{className:`achieve-badge ${earned?'earned':'locked'}`,title:earned?a.name+' ✓':a.desc});
+      badge.textContent=a.emoji;
+      list.appendChild(badge);
+    });
+  }
+
+  // ── Avatar Picker ───────────────────────────────────
+  const AVATARS=['🐥','🐣','🐱','🐰','🦊','🐻','🐼','🐸','🐙','🦄','🐶','🐨','🐯','🦁','🐮','🐷'];
+  let avatarIdx=0;
+  document.getElementById('avatarBtn').addEventListener('click',()=>{
+    avatarIdx=(avatarIdx+1)%AVATARS.length;
+    appData.profile.avatar=AVATARS[avatarIdx];
+    document.getElementById('avatarBtn').textContent=AVATARS[avatarIdx];
+    save();
+  });
+  document.getElementById('profileName').addEventListener('input',()=>{
+    appData.profile.name=document.getElementById('profileName').value.trim();
+    save();
+  });
+
+  // ── Calendar Toggle ─────────────────────────────────
+  document.getElementById('calToggle').addEventListener('click',(e)=>{
+    const btn=e.target.closest('.toggle-btn');
+    if(!btn) return;
+    document.querySelectorAll('#calToggle .toggle-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    calView=btn.dataset.view;
+    document.getElementById('monthView').style.display=calView==='month'?'block':'none';
+    document.getElementById('yearView').style.display=calView==='year'?'block':'none';
+    if(calView==='year') renderYearCal(); else renderMonthCal();
+  });
+
+  // ── Tab Navigation ──────────────────────────────────
+  document.querySelectorAll('.tab-item').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      document.querySelectorAll('.tab-item').forEach(t=>t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+      const target=document.getElementById(tab.dataset.page);
+      if(target) target.classList.add('active');
+      // Refresh views on switch
+      if(tab.dataset.page==='pageNotes') renderNoteList();
+      if(tab.dataset.page==='pageProfile') renderProfile();
+    });
+  });
+
+  // ── Export / Import / Clear ─────────────────────────
+  document.getElementById('exportBtn').addEventListener('click',()=>{
+    const blob=new Blob([JSON.stringify(appData,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download=`mood-backup-${todayKey()}.json`; a.click();
+    URL.revokeObjectURL(url);
+  });
+  document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
+  document.getElementById('importFile').addEventListener('change',(e)=>{
+    const file=e.target.files[0]; if(!file) return;
+    const r=new FileReader();
+    r.onload=(ev)=>{
+      try{
+        const imp=JSON.parse(ev.target.result);
+        if(!imp.entries) throw new Error('格式不对');
+        if(!confirm(`导入 ${Object.keys(imp.entries).length} 天记录，合并到现有数据？`)) return;
+        // Merge entries
+        for(const [k,v] of Object.entries(imp.entries)){
+          if(appData.entries[k]){
+            appData.entries[k].mood=v.mood||appData.entries[k].mood;
+            if(v.notes) appData.entries[k].notes=[...(appData.entries[k].notes||[]),...v.notes];
+          } else {
+            appData.entries[k]=v;
+          }
+        }
+        if(imp.profile) appData.profile={...appData.profile,...imp.profile};
+        save(); renderAll();
+        alert('导入成功！✨');
+      } catch(err){ alert('导入失败：'+err.message); }
+    };
+    r.readAsText(file); e.target.value='';
+  });
+  document.getElementById('clearBtn').addEventListener('click',()=>{
+    if(confirm('⚠️ 确定要清除所有数据吗？\n\n建议先去「我的」页面导出备份！')) {
+      if(confirm('最后确认：真的删除？')) {
+        appData={profile:{name:'',avatar:'🐥'},entries:{}}; save();
+        selectedMood=null;
+        document.querySelectorAll('#moodPicker .mood-dot').forEach(b=>b.classList.remove('selected'));
+        document.getElementById('moodNote').value='';
+        document.getElementById('noteText').value='';
+        renderAll();
+      }
+    }
+  });
+
+  // ── Master Render ───────────────────────────────────
+  function renderAll(){
+    renderMonthCal();
+    if(calView==='year') renderYearCal();
+    renderNoteList();
+    renderProfile();
+    // Also update quick header
+    initMoodPicker();
+    renderStats();
+  }
+
+  // ── Init ────────────────────────────────────────────
+  load();
+  if(!appData.entries) appData.entries={};
+  if(!appData.profile) appData.profile={name:'',avatar:'🐥'};
+  renderHeader();
+  initMoodPicker();
+  renderAll();
+  setInterval(renderHeader,60_000);
+})();
+</script>
+</body>
+</html>
